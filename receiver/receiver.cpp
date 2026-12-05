@@ -331,13 +331,19 @@ int receive_periodic_messages(mqd_t mq, std::vector<uint8_t>& symmetric_key) {
         if (received_bytes > 0) {
           // Copy to exact size temporary vector
           std::vector<uint8_t> temp_vec(buffer.begin(), buffer.begin() + received_bytes);
-          std::cout << "[Receiver] Received " << received_bytes << " bytes \n";
+          std::cout << "[Receiver] New Message -> Received " << received_bytes << " bytes \n";
           print_vector_hex(temp_vec);
 
           // Extract counter from the received message
           uint8_t counter = temp_vec[kBufferSize-1];
           if(check_freshness_counter(counter) != kOK) {
               std::cout << "[Receiver] RESULT: Freshness check failed. Dropping message.\n";
+              // Print message in ASCII format (excluding the CMAC & counter)
+              std::cout << "[Receiver] Received FAILED Message (ASCII): ";
+              for (size_t i = 0; i < kBufferSize - 1; ++i) {
+                  std::cout << static_cast<char>(temp_vec[i]);
+              }
+              std::cout << "\n";
               continue;
           } else {
               std::cout << "[Receiver] RESULT: Freshness check passed.\n";
@@ -364,9 +370,21 @@ int receive_periodic_messages(mqd_t mq, std::vector<uint8_t>& symmetric_key) {
          // Verify CMAC
          if (received_cmac != calculated_cmac_vec) {
              std::cout << "[Receiver] RESULT: CMAC verification failed!\n";
+            // Print message in ASCII format (excluding the CMAC & counter)
+            std::cout << "[Receiver] Received FAILED Message (ASCII): ";
+            for (size_t i = 0; i < kBufferSize - 1; ++i) {
+                std::cout << static_cast<char>(temp_vec[i]);
+            }
+            std::cout << "\n";
          }
          else {
             std::cout << "[Receiver] RESULT: CMAC verification succeeded\n";
+            // Print message in ASCII format (excluding the CMAC & counter)
+            std::cout << "[Receiver] Received Message (ASCII): ";
+            for (size_t i = 0; i < kBufferSize - 1; ++i) {
+                std::cout << static_cast<char>(temp_vec[i]);
+            }
+            std::cout << "\n";
          }
 
         } else {

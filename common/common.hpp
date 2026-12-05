@@ -40,7 +40,7 @@ inline constexpr std::size_t kSymKeySize = 16;
 inline constexpr std::size_t kRsaKeySize = 512;
 
 // Sender-specific configuration.
-inline constexpr int kNumMessagesToSend = 10;
+inline constexpr int kNumMessagesToSend = 30;
 inline constexpr std::byte kDefaultFillByte = std::byte{0xFF};
 inline constexpr std::byte kInitialByteBase = std::byte{0};
 inline constexpr int kByteModulo = 256;

@@ -217,7 +217,11 @@ int send_periodic_message(mqd_t mq, std::vector<uint8_t>& symmetric_key) {
     // Implementation for sending periodic messages
  
     std::vector<uint8_t> buffer(kBufferSize + kCmacSize, 0xFF);
+    std::vector<uint8_t> message({0x4d, 0x65, 0x72, 0x72, 0x79, 0x20, 0x58, 0x6d, 0x61, 0x73, 0x21, 0x20, 0x2f, 0x2f, 0x42, 0x47, 0x20, 0x20, 0x20});
     unsigned int status{kOK};
+
+    //Pre-pend buffer with message
+    std::copy(message.begin(), message.end(), buffer.begin());
     
     // Setup MAC
     auto mac = Botan::MessageAuthenticationCode::create_or_throw("CMAC(AES-128)");
