@@ -164,7 +164,7 @@ int get_public_key(mqd_t mq, std::unique_ptr<Botan::Public_Key>& public_key)
         return kNOT_OK;
     }
 
-    std::cout << "[Receiver] Received ID + public key + signature + size (" << received_bytes << " bytes)\n";
+    std::cout << "[Receiver] Received ID + public key + signature + signature size (" << received_bytes << " bytes)\n";
     std::cout << "\n";
 
     // Verify the signature using pre-shared sender's public key (kSenderPublicKeyPem)
@@ -305,7 +305,7 @@ int send_symmetric_key(mqd_t mq, std::unique_ptr<Botan::Public_Key>& public_key,
         return kNOT_OK;
     }
 
-    std::cout << "[Receiver] Sent encrypted ID + symmetric key + signature + signature size (" << encrypted_key.size() << " bytes)\n";
+    std::cout << "[Receiver] Sent encrypted (ID + symmetric key) + signature + signature size (" << encrypted_key.size() << " bytes)\n";
     std::cout << "\n";
 
     // Clear sensitive data from buffers

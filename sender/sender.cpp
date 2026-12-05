@@ -171,7 +171,7 @@ int send_public_key(mqd_t mq, const Botan::RSA_PublicKey& public_key)
     std::cout << "\n";
 
     // Print first and last 10 bytes of signature
-    std::cout << "[Sender] Public key signature (" << signature.size() << " bytes)\n";
+    std::cout << "[Sender] Signature over ID + Public key DER data (" << signature.size() << " bytes)\n";
     print_vector_hex_n(signature, 10);
     std::cout << "\n";
 
@@ -197,7 +197,7 @@ int send_public_key(mqd_t mq, const Botan::RSA_PublicKey& public_key)
                 0) == -1)
     {
         perror("mq_send");
-        std::cout << "[Sender] Public key send failed. Press Enter to exit.";
+        std::cout << "[Sender] ID + Public key + signature send failed. Press Enter to exit.";
         std::cin.get();
         return kNOT_OK;
     }
@@ -283,7 +283,7 @@ int receive_symmetric_key(mqd_t mq, const Botan::RSA_PrivateKey& private_key,
     std::vector<uint8_t> encrypted_data;
     encrypted_data.assign(buffer.begin(), buffer.begin() + bytes_received);
 
-    std::cout << "[Sender] Received encrypted ID + symmetric key + signature + signature size (" << bytes_received << " bytes)\n";
+    std::cout << "[Sender] Received encrypted (ID + symmetric key) + signature + signature size (" << bytes_received << " bytes)\n";
     print_vector_hex_n(encrypted_data, 10);
     std::cout << "\n";
 
@@ -309,7 +309,7 @@ int receive_symmetric_key(mqd_t mq, const Botan::RSA_PrivateKey& private_key,
                      encrypted_data.begin() + encrypted_key_size + signature_size);
 
     // Print received encrypted ID + symmetric key in hex
-    std::cout << "[Sender] Received encrypted ID + symmetric key (" << encrypted_key_size << " bytes)\n";
+    std::cout << "[Sender] Received encrypted (ID + symmetric key) (" << encrypted_key_size << " bytes)\n";
     print_vector_hex_n(encrypted_key, 10);
     std::cout << "\n";
 
@@ -318,7 +318,7 @@ int receive_symmetric_key(mqd_t mq, const Botan::RSA_PrivateKey& private_key,
     print_vector_hex_n(signature, 10);
     std::cout << "\n";
 
-    std::cout << "[Sender] Verifying ID + symmetric key signature...\n";
+    std::cout << "[Sender] Verifying encrypted (ID + symmetric key) signature...\n";
     if (!verifier.verify_message(encrypted_key, signature)) {
         std::cout << "[Sender] RESULT: Signature verification failed!\n";
         std::cout << "\n";
@@ -336,7 +336,7 @@ int receive_symmetric_key(mqd_t mq, const Botan::RSA_PrivateKey& private_key,
     symmetric_key_secure = decryptor.decrypt(std::span<const uint8_t>(encrypted_key));
 
     // Print decrypted ID + symmetric key in hex
-    std::cout << "[Sender] Decrypted ID + symmetric key (" << symmetric_key_secure.size() << " bytes)\n";
+    std::cout << "[Sender] Decrypted (ID + symmetric key) (" << symmetric_key_secure.size() << " bytes)\n";
     print_botan_secure_hex(symmetric_key_secure);
     std::cout << "\n";
 
